@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: mern-ecommerce-backend
+    env: node
+    plan: free
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        fromDatabase:
+          name: mern-ecommerce-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://mern-ecommerce-frontend.onrender.com
+      - key: FRONTEND_URL
+        value: https://mern-ecommerce-frontend.onrender.com
+      - key: BREVO_SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: BREVO_SMTP_PORT
+        value: 587
+      - key: BREVO_SMTP_LOGIN
+        sync: false
+      - key: BREVO_SMTP_PASSWORD
+        sync: false
+      - key: FROM_EMAIL
+        value: saithmota@gmail.com
+      - key: FROM_NAME
+        value: ShopHub E-commerce
+  
+  - type: web
+    name: mern-ecommerce-frontend
+    env: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://mern-ecommerce-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: mern-ecommerce-db
+    databaseName: ecommerce
+    user: ecommerce_user
